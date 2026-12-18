@@ -1,11 +1,11 @@
 
-name: Build Android APK
+name: Build Gran Turismo APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - '**.zip'
+      - '*.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -16,20 +16,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project
+      - name: Extract project ZIP
         run: |
           mkdir extracted
-          unzip -q "$(find . -maxdepth 1 -name '*.zip' | head -n 1)" -d extracted
+          unzip -q GranTurismo_Android_Project_Fix_Loading.zip -d extracted
+          find extracted -name settings.gradle.kts
+
+      - name: Locate project
+        run: |
           PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts | head -n 1)")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-      - name: Set up Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -41,4 +45,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GranTurismo-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: extracted/**/build/outputs/apk/debug/*.apk
